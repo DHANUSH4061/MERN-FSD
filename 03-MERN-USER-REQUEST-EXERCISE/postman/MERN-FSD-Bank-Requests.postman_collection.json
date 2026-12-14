@@ -121,7 +121,14 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('httpOnly cookie set; no token or password in body', () => { const body = JSON.stringify(pm.response.json()); pm.expect(cookie.toLowerCase()).to.include('httponly'); pm.expect(body).not.to.include(match ? match[1] : '__missing__'); pm.expect(pm.response.json().data).not.to.have.property('password'); });"
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('Login successful', () => pm.expect(pm.response.json().message).to.eql('Login successful'));",
+              "const cookie = pm.response.headers.get('Set-Cookie') || '';",
+              "const match = cookie.match(/token=([^;]+)/);",
+              "pm.test('httpOnly token cookie is set', () => { pm.expect(match).not.to.be.null; pm.expect(cookie.toLowerCase()).to.include('httponly'); });",
+              "if (match) pm.collectionVariables.set('adminToken', match[1]);",
+              "pm.collectionVariables.set('adminId', pm.response.json().data._id);",
+              "pm.test('No token or password in response body', () => { const body = JSON.stringify(pm.response.json()); pm.expect(body).not.to.include(match ? match[1] : '__missing__'); pm.expect(pm.response.json().data).not.to.have.property('password'); });"
             ]
           }
         }
@@ -232,9 +239,9 @@
               "pm.test('Login successful', () => pm.expect(pm.response.json().message).to.eql('Login successful'));",
               "const cookie = pm.response.headers.get('Set-Cookie') || '';",
               "const match = cookie.match(/token=([^;]+)/);",
-              "pm.test('httpOnly cookie set; no token or password in body', () => { const body = JSON.stringify(pm.response.json()); pm.expect(cookie.toLowerCase()).to.include('httponly'); pm.expect(body).not.to.include(match ? match[1] : '__missing__'); pm.expect(pm.response.json().data).not.to.have.property('password'); });",
-              "pm.test('httpOnly token cookie is set', () => pm.expect(match).not.to.be.null);",
-              "if (match) pm.collectionVariables.set('userBToken', match[1]);"
+              "pm.test('httpOnly token cookie is set', () => { pm.expect(match).not.to.be.null; pm.expect(cookie.toLowerCase()).to.include('httponly'); });",
+              "if (match) pm.collectionVariables.set('userBToken', match[1]);",
+              "pm.test('No token or password in response body', () => { const body = JSON.stringify(pm.response.json()); pm.expect(body).not.to.include(match ? match[1] : '__missing__'); pm.expect(pm.response.json().data).not.to.have.property('password'); });"
             ]
           }
         }
@@ -271,7 +278,13 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('httpOnly cookie set; no token or password in body', () => { const body = JSON.stringify(pm.response.json()); pm.expect(cookie.toLowerCase()).to.include('httponly'); pm.expect(body).not.to.include(match ? match[1] : '__missing__'); pm.expect(pm.response.json().data).not.to.have.property('password'); });"
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('Login successful', () => pm.expect(pm.response.json().message).to.eql('Login successful'));",
+              "const cookie = pm.response.headers.get('Set-Cookie') || '';",
+              "const match = cookie.match(/token=([^;]+)/);",
+              "pm.test('httpOnly token cookie is set', () => { pm.expect(match).not.to.be.null; pm.expect(cookie.toLowerCase()).to.include('httponly'); });",
+              "if (match) pm.collectionVariables.set('userAToken', match[1]);",
+              "pm.test('No token or password in response body', () => { const body = JSON.stringify(pm.response.json()); pm.expect(body).not.to.include(match ? match[1] : '__missing__'); pm.expect(pm.response.json().data).not.to.have.property('password'); });"
             ]
           }
         }
