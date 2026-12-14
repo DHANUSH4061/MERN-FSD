@@ -1,0 +1,1996 @@
+{
+  "info": {
+    "name": "MERN-FSD Bank Requests",
+    "description": "Exercise 3 API checks. Run in order. Create the admin with `node scripts/createAdmin.js` first. Enter adminPassword in the collection variables before running. Each protected request sends an explicit token cookie so USER and ADMIN sessions can be switched safely.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5000"
+    },
+    {
+      "key": "adminEmail",
+      "value": "admin@example.com"
+    },
+    {
+      "key": "adminPassword",
+      "value": "",
+      "type": "secret"
+    },
+    {
+      "key": "userPassword",
+      "value": "Secure@123",
+      "type": "secret"
+    },
+    {
+      "key": "adminToken",
+      "value": ""
+    },
+    {
+      "key": "adminId",
+      "value": ""
+    },
+    {
+      "key": "userAToken",
+      "value": ""
+    },
+    {
+      "key": "userAId",
+      "value": ""
+    },
+    {
+      "key": "userAEmail",
+      "value": ""
+    },
+    {
+      "key": "userBToken",
+      "value": ""
+    },
+    {
+      "key": "userBId",
+      "value": ""
+    },
+    {
+      "key": "userBEmail",
+      "value": ""
+    },
+    {
+      "key": "requestId",
+      "value": ""
+    },
+    {
+      "key": "requestId2",
+      "value": ""
+    },
+    {
+      "key": "requestId3",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "01 - Health check",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/health",
+        "description": ""
+      },
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": "pm.test('HTTP 200', () => pm.response.to.have.status(200));\npm.test('Public health payload', () => pm.expect(pm.response.json()).to.have.property('status', 'OK'));"
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 - Log in as ADMIN (run createAdmin.js first)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/auth/login",
+        "description": "Before the first run, execute `node scripts/createAdmin.js` in the exercise folder and set adminPassword in this collection.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{adminEmail}}\",\n  \"password\": \"{{adminPassword}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('httpOnly cookie set; no token or password in body', () => { const body = JSON.stringify(pm.response.json()); pm.expect(cookie.toLowerCase()).to.include('httponly'); pm.expect(body).not.to.include(match ? match[1] : '__missing__'); pm.expect(pm.response.json().data).not.to.have.property('password'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 - Register USER A",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/auth/register",
+        "description": "",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"User A\",\n  \"email\": \"usera-{{$guid}}@example.com\",\n  \"password\": \"{{userPassword}}\",\n  \"age\": 24,\n  \"role\": \"ADMIN\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": "pm.test('HTTP 201', () => pm.response.to.have.status(201));\npm.test('Response message', () => pm.expect(pm.response.json().message).to.eql(\"User registered successfully\"));\nconst data = pm.response.json().data;\npm.collectionVariables.set('userAId', data._id);\npm.collectionVariables.set('userAEmail', data.email);\npm.test('Registration is USER and has no password or cookie', () => { pm.expect(data.role).to.eql('USER'); pm.expect(data).not.to.have.property('password'); pm.expect(pm.response.headers.has('Set-Cookie')).to.eql(false); });"
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 - Register USER B",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/auth/register",
+        "description": "",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"User B\",\n  \"email\": \"userb-{{$guid}}@example.com\",\n  \"password\": \"{{userPassword}}\",\n  \"age\": 26\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": "pm.test('HTTP 201', () => pm.response.to.have.status(201));\npm.test('Response message', () => pm.expect(pm.response.json().message).to.eql(\"User registered successfully\"));\nconst data = pm.response.json().data;\npm.collectionVariables.set('userBId', data._id);\npm.collectionVariables.set('userBEmail', data.email);\npm.test('Registration is USER and has no password or cookie', () => { pm.expect(data.role).to.eql('USER'); pm.expect(data).not.to.have.property('password'); pm.expect(pm.response.headers.has('Set-Cookie')).to.eql(false); });"
+          }
+        }
+      ]
+    },
+    {
+      "name": "04b - Log in as USER B",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{userBEmail}}\",\n  \"password\": \"{{userPassword}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/api/auth/login",
+        "description": "Saves USER B token for the ownership and role tests."
+      },
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('Login successful', () => pm.expect(pm.response.json().message).to.eql('Login successful'));",
+              "const cookie = pm.response.headers.get('Set-Cookie') || '';",
+              "const match = cookie.match(/token=([^;]+)/);",
+              "pm.test('httpOnly cookie set; no token or password in body', () => { const body = JSON.stringify(pm.response.json()); pm.expect(cookie.toLowerCase()).to.include('httponly'); pm.expect(body).not.to.include(match ? match[1] : '__missing__'); pm.expect(pm.response.json().data).not.to.have.property('password'); });",
+              "pm.test('httpOnly token cookie is set', () => pm.expect(match).not.to.be.null);",
+              "if (match) pm.collectionVariables.set('userBToken', match[1]);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 - Log in as USER A",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/auth/login",
+        "description": "",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{userAEmail}}\",\n  \"password\": \"{{userPassword}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('httpOnly cookie set; no token or password in body', () => { const body = JSON.stringify(pm.response.json()); pm.expect(cookie.toLowerCase()).to.include('httponly'); pm.expect(body).not.to.include(match ? match[1] : '__missing__'); pm.expect(pm.response.json().data).not.to.have.property('password'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 - Create valid request as USER A",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "token={{userAToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/requests",
+        "description": "",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"loanType\": \"HOME\",\n  \"amount\": 2500000,\n  \"tenureMonths\": 240,\n  \"purpose\": \"Purchase of a family home\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": "pm.test('HTTP 201', () => pm.response.to.have.status(201));\npm.test('Response message', () => pm.expect(pm.response.json().message).to.eql(\"Request created successfully\"));\nconst data = pm.response.json().data;\npm.collectionVariables.set('requestId', data._id);\npm.test('Request owner/status are server-controlled', () => { pm.expect(data.status).to.eql('PENDING'); pm.expect(String(data.user)).to.eql(pm.collectionVariables.get('userAId'));  });"
+          }
+        }
+      ]
+    },
+    {
+      "name": "07 - Create request with server fields (ignored)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "token={{userAToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/requests",
+        "description": "",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"user\": \"{{userBId}}\",\n  \"status\": \"APPROVED\",\n  \"reviewedBy\": \"{{adminId}}\",\n  \"loanType\": \"PERSONAL\",\n  \"amount\": 250000,\n  \"tenureMonths\": 60,\n  \"purpose\": \"Home improvements and repairs\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": "pm.test('HTTP 201', () => pm.response.to.have.status(201));\npm.test('Response message', () => pm.expect(pm.response.json().message).to.eql(\"Request created successfully\"));\nconst data = pm.response.json().data;\npm.collectionVariables.set('requestId2', data._id);\npm.test('Request owner/status are server-controlled', () => { pm.expect(data.status).to.eql('PENDING'); pm.expect(String(data.user)).to.eql(pm.collectionVariables.get('userAId')); pm.expect(data).not.to.have.property('reviewedBy'); });"
+          }
+        }
+      ]
+    },
+    {
+      "name": "08 - Create request without login",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/requests",
+        "description": "",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"loanType\": \"HOME\",\n  \"amount\": 250000,\n  \"tenureMonths\": 60,\n  \"purpose\": \"Purchase a family home\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": "pm.test('HTTP 401', () => pm.response.to.have.status(401));\npm.test('Response message', () => pm.expect(pm.response.json().message).to.eql(\"Not authorized, please login\"));"
+          }
+        }
+      ]
+    },
+    {
+      "name": "09 - ADMIN cannot create a request",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "token={{adminToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/requests",
+        "description": "",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"loanType\": \"HOME\",\n  \"amount\": 250000,\n  \"tenureMonths\": 60,\n  \"purpose\": \"Purchase a family home\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": "pm.test('HTTP 403', () => pm.response.to.have.status(403));\npm.test('Response message', () => pm.expect(pm.response.json().message).to.eql(\"Access denied: USER role required\"));"
+          }
+        }
+      ]
+    },
+    {
+      "name": "10 - Reject invalid loan type",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "token={{userAToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/requests",
+        "description": "",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"loanType\": \"CAR\",\n  \"amount\": 250000,\n  \"tenureMonths\": 60,\n  \"purpose\": \"Purchase a family home\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": "pm.test('HTTP 400', () => pm.response.to.have.status(400));\npm.test('Response message', () => pm.expect(pm.response.json().message).to.eql(\"Validation failed\"));"
+          }
+        }
+      ]
+    },
+    {
+      "name": "11 - Reject amount below minimum",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "token={{userAToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/requests",
+        "description": "",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"loanType\": \"HOME\",\n  \"amount\": 5000,\n  \"tenureMonths\": 60,\n  \"purpose\": \"Purchase a family home\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": "pm.test('HTTP 400', () => pm.response.to.have.status(400));\npm.test('Response message', () => pm.expect(pm.response.json().message).to.eql(\"Validation failed\"));"
+          }
+        }
+      ]
+    },
+    {
+      "name": "12 - Reject amount above maximum",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "token={{userAToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/requests",
+        "description": "",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"loanType\": \"HOME\",\n  \"amount\": 20000000,\n  \"tenureMonths\": 60,\n  \"purpose\": \"Purchase a family home\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": "pm.test('HTTP 400', () => pm.response.to.have.status(400));\npm.test('Response message', () => pm.expect(pm.response.json().message).to.eql(\"Validation failed\"));"
+          }
+        }
+      ]
+    },
+    {
+      "name": "13 - Reject tenure below minimum",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "token={{userAToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/requests",
+        "description": "",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"loanType\": \"HOME\",\n  \"amount\": 250000,\n  \"tenureMonths\": 5,\n  \"purpose\": \"Purchase a family home\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": "pm.test('HTTP 400', () => pm.response.to.have.status(400));\npm.test('Response message', () => pm.expect(pm.response.json().message).to.eql(\"Validation failed\"));"
+          }
+        }
+      ]
+    },
+    {
+      "name": "14 - Reject tenure above maximum",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "token={{userAToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/requests",
+        "description": "",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"loanType\": \"HOME\",\n  \"amount\": 250000,\n  \"tenureMonths\": 361,\n  \"purpose\": \"Purchase a family home\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": "pm.test('HTTP 400', () => pm.response.to.have.status(400));\npm.test('Response message', () => pm.expect(pm.response.json().message).to.eql(\"Validation failed\"));"
+          }
+        }
+      ]
+    },
+    {
+      "name": "15 - Reject fractional tenure",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "token={{userAToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/requests",
+        "description": "",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"loanType\": \"HOME\",\n  \"amount\": 250000,\n  \"tenureMonths\": 12.5,\n  \"purpose\": \"Purchase a family home\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": "pm.test('HTTP 400', () => pm.response.to.have.status(400));\npm.test('Response message', () => pm.expect(pm.response.json().message).to.eql(\"Validation failed\"));"
+          }
+        }
+      ]
+    },
+    {
+      "name": "16 - Reject short purpose",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "token={{userAToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/requests",
+        "description": "",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"loanType\": \"HOME\",\n  \"amount\": 250000,\n  \"tenureMonths\": 60,\n  \"purpose\": \"Too short\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": "pm.test('HTTP 400', () => pm.response.to.have.status(400));\npm.test('Response message', () => pm.expect(pm.response.json().message).to.eql(\"Validation failed\"));"
+          }
+        }
+      ]
+    },
+    {
+      "name": "17 - Reject missing required fields",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "token={{userAToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/requests",
+        "description": "",
+        "body": {
+          "mode": "raw",
+          "raw": "{}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": "pm.test('HTTP 400', () => pm.response.to.have.status(400));\npm.test('Response message', () => pm.expect(pm.response.json().message).to.eql(\"Validation failed\"));"
+          }
+        }
+      ]
+    },
+    {
+      "name": "18 - USER A lists own requests",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "token={{userAToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/requests/my",
+        "description": ""
+      },
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": "pm.test('HTTP 200', () => pm.response.to.have.status(200));\npm.test('Response message', () => pm.expect(pm.response.json().message).to.eql(\"Requests fetched successfully\"));\npm.test('Includes USER A requests', () => pm.expect(pm.response.json().count).to.be.at.least(2));"
+          }
+        }
+      ]
+    },
+    {
+      "name": "19 - ADMIN cannot list own requests",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "token={{adminToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/requests/my",
+        "description": ""
+      },
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": "pm.test('HTTP 403', () => pm.response.to.have.status(403));\npm.test('Response message', () => pm.expect(pm.response.json().message).to.eql(\"Access denied: USER role required\"));"
+          }
+        }
+      ]
+    },
+    {
+      "name": "20 - USER cannot list all requests",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "token={{userAToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/requests",
+        "description": ""
+      },
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": "pm.test('HTTP 403', () => pm.response.to.have.status(403));\npm.test('Response message', () => pm.expect(pm.response.json().message).to.eql(\"Access denied: ADMIN role required\"));"
+          }
+        }
+      ]
+    },
+    {
+      "name": "21 - ADMIN lists all requests (populated)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "token={{adminToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/requests",
+        "description": ""
+      },
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": "pm.test('HTTP 200', () => pm.response.to.have.status(200));\npm.test('Response message', () => pm.expect(pm.response.json().message).to.eql(\"Requests fetched successfully\"));\npm.test('User is safely populated', () => { const user = pm.response.json().data[0].user; pm.expect(user).to.have.property('name'); pm.expect(user).not.to.have.property('password'); });"
+          }
+        }
+      ]
+    },
+    {
+      "name": "22 - Get request as owner",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "token={{userAToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/requests/{{requestId}}",
+        "description": ""
+      },
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": "pm.test('HTTP 200', () => pm.response.to.have.status(200));\npm.test('Response message', () => pm.expect(pm.response.json().message).to.eql(\"Request fetched successfully\"));"
+          }
+        }
+      ]
+    },
+    {
+      "name": "23 - USER B cannot read USER A request",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "token={{userBToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/requests/{{requestId}}",
+        "description": ""
+      },
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": "pm.test('HTTP 403', () => pm.response.to.have.status(403));\npm.test('Response message', () => pm.expect(pm.response.json().message).to.eql(\"Access denied: you can only access your own requests\"));"
+          }
+        }
+      ]
+    },
+    {
+      "name": "24 - ADMIN can read any request",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "token={{adminToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/requests/{{requestId}}",
+        "description": ""
+      },
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": "pm.test('HTTP 200', () => pm.response.to.have.status(200));\npm.test('Response message', () => pm.expect(pm.response.json().message).to.eql(\"Request fetched successfully\"));"
+          }
+        }
+      ]
+    },
+    {
+      "name": "25 - Reject malformed request id",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "token={{userAToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/requests/123",
+        "description": ""
+      },
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": "pm.test('HTTP 400', () => pm.response.to.have.status(400));\npm.test('Response message', () => pm.expect(pm.response.json().message).to.eql(\"Invalid request id\"));"
+          }
+        }
+      ]
+    },
+    {
+      "name": "26 - Reject unknown request id",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "token={{userAToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/requests/000000000000000000000000",
+        "description": ""
+      },
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": "pm.test('HTTP 404', () => pm.response.to.have.status(404));\npm.test('Response message', () => pm.expect(pm.response.json().message).to.eql(\"Request not found\"));"
+          }
+        }
+      ]
+    },
+    {
+      "name": "27 - Owner edits pending request",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "token={{userAToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/requests/{{requestId}}",
+        "description": "",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"amount\": 2000000,\n  \"tenureMonths\": 180\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": "pm.test('HTTP 200', () => pm.response.to.have.status(200));\npm.test('Response message', () => pm.expect(pm.response.json().message).to.eql(\"Request updated successfully\"));"
+          }
+        }
+      ]
+    },
+    {
+      "name": "28 - Reject non-editable keys",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "token={{userAToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/requests/{{requestId}}",
+        "description": "",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"APPROVED\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": "pm.test('HTTP 400', () => pm.response.to.have.status(400));\npm.test('Response message', () => pm.expect(pm.response.json().message).to.eql(\"Only loanType, amount, tenureMonths and purpose can be edited\"));"
+          }
+        }
+      ]
+    },
+    {
+      "name": "29 - Reject empty edit body",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "token={{userAToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/requests/{{requestId}}",
+        "description": "",
+        "body": {
+          "mode": "raw",
+          "raw": "{}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": "pm.test('HTTP 400', () => pm.response.to.have.status(400));\npm.test('Response message', () => pm.expect(pm.response.json().message).to.eql(\"No fields provided to update\"));"
+          }
+        }
+      ]
+    },
+    {
+      "name": "30 - Reject invalid edit amount",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "token={{userAToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/requests/{{requestId}}",
+        "description": "",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"amount\": 5000\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": "pm.test('HTTP 400', () => pm.response.to.have.status(400));\npm.test('Response message', () => pm.expect(pm.response.json().message).to.eql(\"Validation failed\"));"
+          }
+        }
+      ]
+    },
+    {
+      "name": "31 - USER B cannot edit USER A request",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "token={{userBToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/requests/{{requestId}}",
+        "description": "",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"amount\": 200000\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": "pm.test('HTTP 403', () => pm.response.to.have.status(403));\npm.test('Response message', () => pm.expect(pm.response.json().message).to.eql(\"Access denied: only the owner can edit or cancel this request\"));"
+          }
+        }
+      ]
+    },
+    {
+      "name": "32 - ADMIN cannot edit owner request",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "token={{adminToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/requests/{{requestId}}",
+        "description": "",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"amount\": 200000\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": "pm.test('HTTP 403', () => pm.response.to.have.status(403));\npm.test('Response message', () => pm.expect(pm.response.json().message).to.eql(\"Access denied: only the owner can edit or cancel this request\"));"
+          }
+        }
+      ]
+    },
+    {
+      "name": "33 - Owner cancels pending request",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "token={{userAToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/requests/{{requestId2}}/cancel",
+        "description": ""
+      },
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": "pm.test('HTTP 200', () => pm.response.to.have.status(200));\npm.test('Response message', () => pm.expect(pm.response.json().message).to.eql(\"Request cancelled successfully\"));\npm.test('Status is CANCELLED', () => pm.expect(pm.response.json().data.status).to.eql('CANCELLED'));"
+          }
+        }
+      ]
+    },
+    {
+      "name": "34 - Cannot edit a cancelled request",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "token={{userAToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/requests/{{requestId2}}",
+        "description": "",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"amount\": 200000\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": "pm.test('HTTP 409', () => pm.response.to.have.status(409));\npm.test('Response message', () => pm.expect(pm.response.json().message).to.eql(\"Request is already CANCELLED and cannot be changed\"));"
+          }
+        }
+      ]
+    },
+    {
+      "name": "35 - USER cannot decide request",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "token={{userAToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/requests/{{requestId}}/status",
+        "description": "",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"APPROVED\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": "pm.test('HTTP 403', () => pm.response.to.have.status(403));\npm.test('Response message', () => pm.expect(pm.response.json().message).to.eql(\"Access denied: ADMIN role required\"));"
+          }
+        }
+      ]
+    },
+    {
+      "name": "36 - Reject unsupported decision status",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "token={{adminToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/requests/{{requestId}}/status",
+        "description": "",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"PENDING\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": "pm.test('HTTP 400', () => pm.response.to.have.status(400));\npm.test('Response message', () => pm.expect(pm.response.json().message).to.eql(\"Status must be APPROVED or REJECTED\"));"
+          }
+        }
+      ]
+    },
+    {
+      "name": "37 - Reject without remarks",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "token={{adminToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/requests/{{requestId}}/status",
+        "description": "",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"REJECTED\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": "pm.test('HTTP 400', () => pm.response.to.have.status(400));\npm.test('Response message', () => pm.expect(pm.response.json().message).to.eql(\"Remarks are required when rejecting a request\"));"
+          }
+        }
+      ]
+    },
+    {
+      "name": "38 - ADMIN approves request",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "token={{adminToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/requests/{{requestId}}/status",
+        "description": "",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"APPROVED\",\n  \"remarks\": \"Documents verified\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": "pm.test('HTTP 200', () => pm.response.to.have.status(200));\npm.test('Response message', () => pm.expect(pm.response.json().message).to.eql(\"Request approved successfully\"));\npm.test('Reviewer and decision time set', () => { const data = pm.response.json().data; pm.expect(data.reviewedBy).to.exist; pm.expect(data.reviewedAt).to.exist; });"
+          }
+        }
+      ]
+    },
+    {
+      "name": "39 - Create another pending request for rejection",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "token={{userAToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/requests",
+        "description": "",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"loanType\": \"EDUCATION\",\n  \"amount\": 500000,\n  \"tenureMonths\": 120,\n  \"purpose\": \"Tuition and education expenses\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": "pm.test('HTTP 201', () => pm.response.to.have.status(201));\npm.test('Response message', () => pm.expect(pm.response.json().message).to.eql(\"Request created successfully\"));\nconst data = pm.response.json().data;\npm.collectionVariables.set('requestId3', data._id);\npm.test('Request owner/status are server-controlled', () => { pm.expect(data.status).to.eql('PENDING'); pm.expect(String(data.user)).to.eql(pm.collectionVariables.get('userAId'));  });"
+          }
+        }
+      ]
+    },
+    {
+      "name": "40 - ADMIN rejects request with remarks",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "token={{adminToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/requests/{{requestId3}}/status",
+        "description": "",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"REJECTED\",\n  \"remarks\": \"Insufficient supporting documents\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": "pm.test('HTTP 200', () => pm.response.to.have.status(200));\npm.test('Response message', () => pm.expect(pm.response.json().message).to.eql(\"Request rejected successfully\"));"
+          }
+        }
+      ]
+    },
+    {
+      "name": "41 - Cannot change approved request",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "token={{adminToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/requests/{{requestId}}/status",
+        "description": "",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"REJECTED\",\n  \"remarks\": \"Changed decision\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": "pm.test('HTTP 409', () => pm.response.to.have.status(409));\npm.test('Response message', () => pm.expect(pm.response.json().message).to.eql(\"Request is already APPROVED and cannot be changed\"));"
+          }
+        }
+      ]
+    },
+    {
+      "name": "42 - Owner cannot cancel approved request",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "token={{userAToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/requests/{{requestId}}/cancel",
+        "description": ""
+      },
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": "pm.test('HTTP 409', () => pm.response.to.have.status(409));\npm.test('Response message', () => pm.expect(pm.response.json().message).to.eql(\"Request is already APPROVED and cannot be changed\"));"
+          }
+        }
+      ]
+    },
+    {
+      "name": "43 - ADMIN gets all users",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "token={{adminToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/users",
+        "description": ""
+      },
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": "pm.test('HTTP 200', () => pm.response.to.have.status(200));\npm.test('Response message', () => pm.expect(pm.response.json().message).to.eql(\"Users fetched successfully\"));\npm.test('No password fields', () => pm.response.json().data.forEach(user => pm.expect(user).not.to.have.property('password')));"
+          }
+        }
+      ]
+    },
+    {
+      "name": "44 - USER cannot get all users",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "token={{userAToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/users",
+        "description": ""
+      },
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": "pm.test('HTTP 403', () => pm.response.to.have.status(403));\npm.test('Response message', () => pm.expect(pm.response.json().message).to.eql(\"Access denied: ADMIN role required\"));"
+          }
+        }
+      ]
+    },
+    {
+      "name": "45 - ADMIN gets a user",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "token={{adminToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/users/{{userAId}}",
+        "description": ""
+      },
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": "pm.test('HTTP 200', () => pm.response.to.have.status(200));\npm.test('Response message', () => pm.expect(pm.response.json().message).to.eql(\"User fetched successfully\"));"
+          }
+        }
+      ]
+    },
+    {
+      "name": "46 - Reject malformed user id",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "token={{adminToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/users/123",
+        "description": ""
+      },
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": "pm.test('HTTP 400', () => pm.response.to.have.status(400));\npm.test('Response message', () => pm.expect(pm.response.json().message).to.eql(\"Invalid user id\"));"
+          }
+        }
+      ]
+    },
+    {
+      "name": "47 - Reject unknown user id",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "token={{adminToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/users/000000000000000000000000",
+        "description": ""
+      },
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": "pm.test('HTTP 404', () => pm.response.to.have.status(404));\npm.test('Response message', () => pm.expect(pm.response.json().message).to.eql(\"User not found\"));"
+          }
+        }
+      ]
+    },
+    {
+      "name": "48 - ADMIN gets requests for one user",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "token={{adminToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/users/{{userAId}}/requests",
+        "description": ""
+      },
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": "pm.test('HTTP 200', () => pm.response.to.have.status(200));\npm.test('Response message', () => pm.expect(pm.response.json().message).to.eql(\"Requests fetched successfully\"));"
+          }
+        }
+      ]
+    },
+    {
+      "name": "49 - Request delete route does not exist",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "token={{adminToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/requests/{{requestId}}",
+        "description": ""
+      },
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": "pm.test('HTTP 404', () => pm.response.to.have.status(404));\npm.test('Response message', () => pm.expect(pm.response.json().message).to.eql(\"Route not found\"));"
+          }
+        }
+      ]
+    },
+    {
+      "name": "50 - ADMIN deletes USER A and cascades requests",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "token={{adminToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/users/{{userAId}}",
+        "description": ""
+      },
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": "pm.test('HTTP 200', () => pm.response.to.have.status(200));\npm.test('Response message', () => pm.expect(pm.response.json().message).to.eql(\"User and their requests deleted successfully\"));\npm.test('Cascade count returned', () => pm.expect(pm.response.json().deletedRequests).to.eql(3));"
+          }
+        }
+      ]
+    },
+    {
+      "name": "51 - USER cannot delete a user",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "token={{userBToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/users/{{userBId}}",
+        "description": ""
+      },
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": "pm.test('HTTP 403', () => pm.response.to.have.status(403));\npm.test('Response message', () => pm.expect(pm.response.json().message).to.eql(\"Access denied: ADMIN role required\"));"
+          }
+        }
+      ]
+    },
+    {
+      "name": "52 - ADMIN account cannot be deleted",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "token={{adminToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/users/{{adminId}}",
+        "description": ""
+      },
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": "pm.test('HTTP 403', () => pm.response.to.have.status(403));\npm.test('Response message', () => pm.expect(pm.response.json().message).to.eql(\"ADMIN account cannot be deleted\"));"
+          }
+        }
+      ]
+    },
+    {
+      "name": "53 - Deleted USER A cookie is no longer valid",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "token={{userAToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/auth/me",
+        "description": ""
+      },
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": "pm.test('HTTP 401', () => pm.response.to.have.status(401));\npm.test('Response message', () => pm.expect(pm.response.json().message).to.eql(\"User no longer exists\"));"
+          }
+        }
+      ]
+    },
+    {
+      "name": "54 - Logout succeeds",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "token={{userBToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/auth/logout",
+        "description": ""
+      },
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": "pm.test('HTTP 200', () => pm.response.to.have.status(200));\npm.test('Response message', () => pm.expect(pm.response.json().message).to.eql(\"Logged out successfully\"));"
+          }
+        }
+      ]
+    },
+    {
+      "name": "55 - Copied JWT remains valid after logout (stateless behavior)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "token={{userBToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/auth/me",
+        "description": ""
+      },
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+          }
+        }
+      ]
+    },
+    {
+      "name": "56 - Logout without login",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": "{{baseUrl}}/api/auth/logout",
+        "description": ""
+      },
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": "pm.test('HTTP 401', () => pm.response.to.have.status(401));\npm.test('Response message', () => pm.expect(pm.response.json().message).to.eql(\"Not authorized, please login\"));"
+          }
+        }
+      ]
+    },
+    {
+      "name": "57 - POST /api/users is not a route",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "token={{adminToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/users",
+        "description": "",
+        "body": {
+          "mode": "raw",
+          "raw": "{}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": "pm.test('HTTP 404', () => pm.response.to.have.status(404));\npm.test('Response message', () => pm.expect(pm.response.json().message).to.eql(\"Route not found\"));"
+          }
+        }
+      ]
+    },
+    {
+      "name": "58 - Unknown route",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/abc",
+        "description": ""
+      },
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": "pm.test('HTTP 404', () => pm.response.to.have.status(404));\npm.test('Response message', () => pm.expect(pm.response.json().message).to.eql(\"Route not found\"));"
+          }
+        }
+      ]
+    }
+  ]
+}

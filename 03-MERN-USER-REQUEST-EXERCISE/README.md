@@ -19,6 +19,10 @@ node scripts/createAdmin.js
 
 The script removes `ADMIN_PASSWORD` from `.env` after the admin is created.
 
+Import `postman/MERN-FSD-Bank-Requests.postman_collection.json` into Postman
+to run the API checks in order. Set the collection's `adminPassword` variable
+to the password used when creating the admin.
+
 ## Endpoints
 
 | Method | Path | Access |
