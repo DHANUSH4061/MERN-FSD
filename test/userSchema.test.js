@@ -1,13 +1,13 @@
 const assert = require("node:assert/strict");
 const test = require("node:test");
-const User = require("../1-MERN -USER MANAGEMENT EXERCISE/model/userSchema");
+const User = require("../01-MERN-USER-MANAGEMENT-EXERCISE/model/userSchema");
 
 test("user schema requires name, email, and password", async () => {
   const validation = new User().validate();
   await assert.rejects(validation, (error) => {
     assert.deepEqual(
       Object.keys(error.errors).sort(),
-      ["email", "name", "password"]
+      ["age", "email", "name", "password"]
     );
     return true;
   });

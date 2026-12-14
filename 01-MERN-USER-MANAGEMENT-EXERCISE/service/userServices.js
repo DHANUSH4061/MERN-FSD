@@ -15,17 +15,24 @@ const selectUserFields = (data) => {
 
 const createUser = (data) => User.create(selectUserFields(data));
 
-const getUsers = () => User.find();
+const getUsers = () => User.find().select("_id name email age role");
 
-const getUser = (id) => User.findById(id);
+const getUser = (id) => User.findById(id).select("_id name email age role");
 
 const updateUser = async (id, data) => {
-  const user = await User.findById(id);
+  const fields = selectUserFields(data);
+  if (Object.keys(fields).length === 0) {
+    const error = new Error("Request body must contain a field to update");
+    error.statusCode = 400;
+    throw error;
+  }
+
+  const user = await User.findById(id).select("+password");
   if (!user) {
     return null;
   }
 
-  Object.assign(user, selectUserFields(data));
+  Object.assign(user, fields);
   return user.save();
 };
 
